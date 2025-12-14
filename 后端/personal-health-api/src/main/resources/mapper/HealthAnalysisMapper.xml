@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="cn.kmbeast.mapper.HealthAnalysisMapper">
+
+    <select id="getHealthDataByTimeRange" resultMap="HealthDataResultMap">
+        SELECT
+            hmc.name AS modelName,
+            uh.value AS value,
+            uh.create_time AS create_time
+        FROM
+            user_health uh
+        JOIN
+            health_model_config hmc
+        ON
+            uh.health_model_config_id = hmc.id
+        <where>
+            AND uh.user_id = #{userId}
+            <if test="healthModelConfigId != null and healthModelConfigId != ''">
+                AND uh.health_model_config_id = #{healthModelConfigId}
+            </if>
+            AND uh.create_time BETWEEN #{startTime} AND #{endTime}
+        </where>
+        ORDER BY
+            uh.health_model_config_id ASC, uh.create_time ASC
+    </select>
+
+    <resultMap id="HealthDataResultMap" type="cn.kmbeast.pojo.entity.HealthAnalysisData">
+        <result property="name" column="modelName" />
+        <result property="value" column="value" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+</mapper>
